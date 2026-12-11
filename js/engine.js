@@ -107,6 +107,7 @@ window.TwinBlades.GameEngine = (function () {
       this.gameState = "menu";
       this.entities.length = 0;
       this.particles.clear();
+      this.input.reset();
       this.ui.showScreen("menu");
     }
 
@@ -121,6 +122,8 @@ window.TwinBlades.GameEngine = (function () {
 
     resume() {
       if (this.gameState !== "paused") return;
+      // Discard any blade triggers queued while paused so resuming does not phantom-slash
+      this.input.consumeTriggers();
       this.gameState = "playing";
       this.ui.showScreen("playing");
     }
