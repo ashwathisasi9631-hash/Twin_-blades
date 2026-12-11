@@ -130,6 +130,7 @@ body {
   font-size: 12px;
   font-weight: 700;
   color: #e2e8f0;
+  white-space: nowrap;
 }
 
 .blade-state-group {
@@ -280,6 +281,7 @@ body {
   color: var(--text-main);
   font-size: 13px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
 }
@@ -316,7 +318,9 @@ body {
   border: 1px solid rgba(148, 163, 184, 0.28);
   border-radius: 18px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-  padding: 26px 30px;
+  padding: 24px 28px;
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
   text-align: center;
 }
 
