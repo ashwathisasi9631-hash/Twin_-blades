@@ -231,6 +231,7 @@ body {
   border-radius: 999px;
   background: rgba(30, 41, 59, 0.88);
   border: 1px solid rgba(148, 163, 184, 0.25);
+  white-space: nowrap;
 }
 
 .step-pill {
@@ -583,4 +584,87 @@ kbd {
   display: flex;
   flex-direction: column;
   gap: 9px;
+}
+
+@media (max-width: 1120px) {
+  .hud {
+    padding: 8px 10px;
+    gap: 6px;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .hud-group {
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .hp-panel,
+  .metric-card,
+  .blade-badge {
+    padding: 4px 7px;
+    border-radius: 8px;
+  }
+
+  .hp-track {
+    width: 58px;
+  }
+
+  .blade-badge {
+    min-width: 0;
+    gap: 5px;
+  }
+
+  .blade-dir {
+    display: none;
+  }
+
+  .blade-compass {
+    width: 20px;
+    height: 20px;
+    font-size: 13px;
+  }
+
+  .hud-center {
+    order: 3;
+    flex: 1 0 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .level-row {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+
+  .level-pill,
+  .step-pill {
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+
+  .objective-text {
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .metric-card {
+    min-width: 50px;
+  }
+
+  .metric-value {
+    font-size: 14px;
+  }
+
+  .hud-btn {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
 }
