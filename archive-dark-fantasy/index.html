@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TWIN BLADES — 2D Dark Fantasy Action Adventure</title>
+  <link rel="icon" type="image/svg+xml" href="assets/emblem.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Pure 2D HTML5 Canvas -->
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+    <!-- In-Game HUD Overlay -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-top-left">
+        <div class="warrior-portrait" aria-hidden="true">
+          <svg viewBox="0 0 64 64" class="portrait-svg">
+            <defs>
+              <linearGradient id="bladeGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="60%" stop-color="#ff2e4c" />
+                <stop offset="100%" stop-color="#7a0016" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="30" fill="#0d0b10" stroke="#e11d48" stroke-width="2" />
+            <path d="M16 48 L48 16 M48 48 L16 16" stroke="url(#bladeGrad)" stroke-width="4" stroke-linecap="round" />
+            <circle cx="32" cy="32" r="7" fill="#18121c" stroke="#f8fafc" stroke-width="1.8" />
+            <circle cx="32" cy="32" r="3" fill="#ff2e4c" />
+          </svg>
+        </div>
+        <div class="bars-cluster">
+          <div class="bar-row">
+            <span class="bar-label">HP</span>
+            <div class="bar-track hp-track">
+              <div id="hud-hp-lag" class="bar-lag"></div>
+              <div id="hud-hp-fill" class="bar-fill hp-fill"></div>
+              <span id="hud-hp-text" class="bar-value">120 / 120</span>
+            </div>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">BLADE</span>
+            <div class="bar-track energy-track">
+              <div id="hud-energy-fill" class="bar-fill energy-fill"></div>
+              <span id="hud-energy-text" class="bar-value">0 / 100</span>
+            </div>
+          </div>
+          <div class="blade-cooldowns">
+            <div class="blade-pill" id="pill-left-blade">
+              <span class="pill-key">LMB</span>
+              <span class="pill-name">Crimson Fang</span>
+              <div class="pill-cd" id="cd-left-blade"></div>
+            </div>
+            <div class="blade-pill" id="pill-right-blade">
+              <span class="pill-key">RMB</span>
+              <span class="pill-name">Ivory Gale</span>
+              <div class="pill-cd" id="cd-right-blade"></div>
+            </div>
+            <div class="blade-pill special-pill" id="pill-special">
+              <span class="pill-key">SPACE</span>
+              <span class="pill-name">Twin Tempest</span>
+              <div class="pill-cd" id="cd-special"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-top-center">
+        <div id="hud-level-title" class="level-badge">LEVEL 1 — HAUNTED FOREST</div>
+        <div id="hud-objective" class="objective-banner">Wave 1 / 3 — Defeat Shadow Creatures</div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="stat-box">
+          <span class="stat-icon coin-icon">◆</span>
+          <div>
+            <div class="stat-caption">COINS</div>
+            <div id="hud-coins" class="stat-num">0</div>
+          </div>
+        </div>
+        <div class="stat-box">
+          <span class="stat-icon score-icon">✦</span>
+          <div>
+            <div class="stat-caption">SCORE</div>
+            <div id="hud-score" class="stat-num">0</div>
+          </div>
+        </div>
+        <button id="btn-hud-pause" class="hud-icon-btn" title="Pause (ESC)">❚❚</button>
+      </div>
+
+      <!-- Boss Health Bar -->
+      <div id="boss-hud" class="boss-hud hidden">
+        <div class="boss-header">
+          <span id="boss-name" class="boss-name">VAELGOR, THE DEMON KING</span>
+          <span id="boss-phase" class="boss-phase">PHASE I</span>
+        </div>
+        <div class="boss-bar-track">
+          <div id="boss-hp-lag" class="boss-hp-lag"></div>
+          <div id="boss-hp-fill" class="boss-hp-fill"></div>
+          <span id="boss-hp-text" class="boss-hp-text">1000 / 1000</span>
+        </div>
+      </div>
+
+      <!-- Tutorial / Alert Toast -->
+      <div id="hud-toast" class="hud-toast hidden"></div>
+    </div>
+
+    <!-- Screen Transition Curtain -->
+    <div id="transition-curtain" class="transition-curtain"></div>
+
+    <!-- MAIN MENU -->
+    <section id="screen-main-menu" class="menu-overlay active">
+      <div class="menu-bg-art"></div>
+      <div class="menu-panel main-menu-panel">
+        <div class="crest-emblem">
+          <img src="assets/emblem.svg" alt="Twin Blades Crest" />
+        </div>
+        <p class="subtitle-tag">DARK FANTASY 2D ACTION ADVENTURE</p>
+        <h1 class="game-title">TWIN <span>BLADES</span></h1>
+        <p class="tagline">Wield the Crimson Fang and Ivory Gale across five cursed realms.</p>
+
+        <div class="menu-buttons">
+          <button id="btn-start-game" class="btn btn-primary">
+            <span class="btn-ornament">⚔</span> Start Game
+          </button>
+          <button id="btn-level-select" class="btn btn-secondary">
+            Level Selection
+          </button>
+          <button id="btn-controls" class="btn btn-secondary">
+            Controls &amp; Instructions
+          </button>
+          <button id="btn-settings" class="btn btn-secondary">
+            Sound &amp; Music Settings
+          </button>
+        </div>
+
+        <div class="menu-footer-progress" id="menu-progress-summary">
+          Progress: Level 1 of 5 Unlocked
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECTION -->
+    <section id="screen-level-select" class="menu-overlay">
+      <div class="menu-panel wide-panel">
+        <div class="panel-header">
+          <h2>SELECT REALM</h2>
+          <p>Conquer each cursed land in order to unlock the Demon Kingdom.</p>
+        </div>
+        <div id="level-cards-grid" class="level-grid"></div>
+        <div class="panel-actions">
+          <button id="btn-reset-progress" class="btn btn-danger-outline">Reset Progress</button>
+          <button id="btn-back-from-levels" class="btn btn-secondary">Back to Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROLS & INSTRUCTIONS -->
+    <section id="screen-controls" class="menu-overlay">
+      <div class="menu-panel wide-panel">
+        <div class="panel-header">
+          <h2>CONTROLS &amp; COMBAT GUIDE</h2>
+          <p>Master both blades independently to chain lethal crimson combinations.</p>
+        </div>
+        <div class="controls-grid">
+          <div class="control-card">
+            <div class="key-badge">A / D</div>
+            <div class="control-info">
+              <h3>Move Left / Right</h3>
+              <p>Dash swiftly across cursed terrain and position around enemy strikes.</p>
+            </div>
+          </div>
+          <div class="control-card">
+            <div class="key-badge">W</div>
+            <div class="control-info">
+              <h3>Jump (Double Jump)</h3>
+              <p>Leap over ground shockwaves and strike airborne creatures mid-air.</p>
+            </div>
+          </div>
+          <div class="control-card">
+            <div class="key-badge crimson">Left Click</div>
+            <div class="control-info">
+              <h3>First Blade — Crimson Fang</h3>
+              <p>Fast horizontal &amp; forward twin-arc slashes that build Blade Energy quickly.</p>
+            </div>
+          </div>
+          <div class="control-card">
+            <div class="key-badge ivory">Right Click</div>
+            <div class="control-info">
+              <h3>Second Blade — Ivory Gale</h3>
+              <p>Heavy upward/cross cleave with wider reach, higher stagger, and armor break.</p>
+            </div>
+          </div>
+          <div class="control-card">
+            <div class="key-badge special">SPACE</div>
+            <div class="control-info">
+              <h3>Special — Twin Tempest</h3>
+              <p>At 50+ Blade Energy, unleash a storm of red lightning &amp; dual-blade waves.</p>
+            </div>
+          </div>
+          <div class="control-card">
+            <div class="key-badge">ESC</div>
+            <div class="control-info">
+              <h3>Pause Menu</h3>
+              <p>Pause combat, adjust audio volumes, or restart the current realm.</p>
+            </div>
+          </div>
+        </div>
+        <div class="combat-tip-box">
+          <strong>Twin-Blade Mastery:</strong> Alternating Left Click and Right Click triggers a
+          <strong>Cross-Slash Combo</strong> with bonus damage and red lightning arcs! Collect dropped coins to boost your score and survive five escalating realms.
+        </div>
+        <div class="panel-actions">
+          <button id="btn-back-from-controls" class="btn btn-primary">Back to Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOUND & SETTINGS -->
+    <section id="screen-settings" class="menu-overlay">
+      <div class="menu-panel">
+        <div class="panel-header">
+          <h2>AUDIO SETTINGS</h2>
+          <p>Customize dark fantasy music and blade sound effects.</p>
+        </div>
+        <div class="settings-list">
+          <div class="setting-item">
+            <div class="setting-label-row">
+              <label for="slider-music">Background Music Volume</label>
+              <span id="val-music">70%</span>
+            </div>
+            <input type="range" id="slider-music" min="0" max="100" value="70" />
+          </div>
+          <div class="setting-item">
+            <div class="setting-label-row">
+              <label for="slider-sfx">Sound Effects Volume</label>
+              <span id="val-sfx">85%</span>
+            </div>
+            <input type="range" id="slider-sfx" min="0" max="100" value="85" />
+          </div>
+          <div class="setting-toggle-row">
+            <span>Mute All Audio</span>
+            <button id="btn-mute-toggle" class="btn btn-small">Unmuted</button>
+          </div>
+        </div>
+        <div class="panel-actions">
+          <button id="btn-back-from-settings" class="btn btn-primary">Save &amp; Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE MENU -->
+    <section id="screen-pause" class="menu-overlay">
+      <div class="menu-panel">
+        <div class="panel-header">
+          <h2>GAME PAUSED</h2>
+          <p id="pause-level-label">Level 1 — Haunted Forest</p>
+        </div>
+        <div class="settings-list compact">
+          <div class="setting-item">
+            <div class="setting-label-row">
+              <label for="pause-slider-music">Music Volume</label>
+              <span id="pause-val-music">70%</span>
+            </div>
+            <input type="range" id="pause-slider-music" min="0" max="100" value="70" />
+          </div>
+          <div class="setting-item">
+            <div class="setting-label-row">
+              <label for="pause-slider-sfx">SFX Volume</label>
+              <span id="pause-val-sfx">85%</span>
+            </div>
+            <input type="range" id="pause-slider-sfx" min="0" max="100" value="85" />
+          </div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="btn btn-primary">Resume</button>
+          <button id="btn-restart-level" class="btn btn-secondary">Restart Level</button>
+          <button id="btn-pause-main-menu" class="btn btn-danger-outline">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL COMPLETED SCREEN -->
+    <section id="screen-level-complete" class="menu-overlay">
+      <div class="menu-panel">
+        <div class="status-ribbon victory-ribbon">REALM CONQUERED</div>
+        <h2 id="complete-title">LEVEL 1 COMPLETED</h2>
+        <p id="complete-subtitle">The Haunted Forest falls silent before your twin blades.</p>
+        <div class="reward-summary">
+          <div class="reward-row"><span>Enemies Defeated</span><strong id="comp-kills">0</strong></div>
+          <div class="reward-row"><span>Coins Collected</span><strong id="comp-coins">0</strong></div>
+          <div class="reward-row"><span>Completion Bonus</span><strong id="comp-bonus">+500</strong></div>
+          <div class="reward-row total"><span>Total Score</span><strong id="comp-score">0</strong></div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-next-level" class="btn btn-primary">Next Level ➔</button>
+          <button id="btn-replay-completed" class="btn btn-secondary">Replay Level</button>
+          <button id="btn-complete-menu" class="btn btn-secondary">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER SCREEN -->
+    <section id="screen-game-over" class="menu-overlay">
+      <div class="menu-panel">
+        <div class="status-ribbon defeat-ribbon">FALLEN IN BATTLE</div>
+        <h2>DEFEAT</h2>
+        <p id="gameover-subtitle">The darkness claimed your blades... rise again, warrior.</p>
+        <div class="reward-summary">
+          <div class="reward-row"><span>Realm Reached</span><strong id="go-level">Level 1</strong></div>
+          <div class="reward-row"><span>Coins</span><strong id="go-coins">0</strong></div>
+          <div class="reward-row total"><span>Score</span><strong id="go-score">0</strong></div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-retry-level" class="btn btn-primary">Restart Level</button>
+          <button id="btn-gameover-menu" class="btn btn-secondary">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL VICTORY SCREEN -->
+    <section id="screen-final-victory" class="menu-overlay">
+      <div class="menu-panel final-victory-panel">
+        <div class="crest-emblem small">
+          <img src="assets/emblem.svg" alt="Twin Blades Crest" />
+        </div>
+        <div class="status-ribbon victory-ribbon">DEMON KING VANQUISHED</div>
+        <h2 class="victory-heading">FINAL VICTORY</h2>
+        <p class="victory-lore">
+          With Crimson Fang and Ivory Gale united in blazing red lightning, you shattered Vaelgor's throne and freed all five cursed realms from eternal shadow.
+        </p>
+        <div class="reward-summary">
+          <div class="reward-row"><span>Final Boss Slain</span><strong>Vaelgor, Demon King</strong></div>
+          <div class="reward-row"><span>Total Coins</span><strong id="fv-coins">0</strong></div>
+          <div class="reward-row"><span>Heroic Rank</span><strong id="fv-rank">S — CRIMSON LEGEND</strong></div>
+          <div class="reward-row total"><span>Final Score</span><strong id="fv-score">0</strong></div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-play-again" class="btn btn-primary">Play Again</button>
+          <button id="btn-victory-levels" class="btn btn-secondary">Level Selection</button>
+          <button id="btn-victory-menu" class="btn btn-secondary">Main Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modular Pure 2D Game Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/collision.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/enemies.js"></script>
+  <script src="js/bosses.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
