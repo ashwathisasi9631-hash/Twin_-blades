@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twin Blades — Action G0313 Core</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+    <!-- Top Single-Screen HUD -->
+    <header id="hud" class="hud hidden" aria-label="Game HUD">
+      <div class="hud-group hud-left">
+        <div class="hp-panel">
+          <div class="hud-label">VITALS</div>
+          <div class="hp-bar-row">
+            <div class="hp-track">
+              <div id="hud-hp-fill" class="hp-fill" style="width: 100%"></div>
+            </div>
+            <span id="hud-hp-text" class="hp-text">5 / 5</span>
+          </div>
+        </div>
+
+        <div class="blade-state-group">
+          <div class="blade-badge crimson" id="badge-left-blade">
+            <span class="blade-dot"></span>
+            <div class="blade-meta">
+              <span class="blade-title">LEFT BLADE</span>
+              <span class="blade-dir" id="hud-left-dir">W A S D / LMB</span>
+            </div>
+            <span class="blade-compass" id="hud-left-compass">←</span>
+          </div>
+
+          <div class="blade-badge azure" id="badge-right-blade">
+            <span class="blade-dot"></span>
+            <div class="blade-meta">
+              <span class="blade-title">RIGHT BLADE</span>
+              <span class="blade-dir" id="hud-right-dir">ARROWS / RMB</span>
+            </div>
+            <span class="blade-compass" id="hud-right-compass">→</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="level-row">
+          <span id="hud-level-badge" class="level-pill">LEVEL 1 / 2</span>
+          <span id="hud-step-badge" class="step-pill">STEP 1 / 2</span>
+        </div>
+        <div id="hud-objective" class="objective-text">Slash the Crimson &amp; Azure Static Obstacles</div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <div class="metric-card">
+          <span class="hud-label">TIMER</span>
+          <span id="hud-timer" class="metric-value timer-value">01:30</span>
+        </div>
+        <div class="metric-card">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="metric-value score-value">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="hud-label">COMBO</span>
+          <span id="hud-combo" class="metric-value combo-value">x1</span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-mute" class="hud-btn" title="Toggle Sound (M)" type="button">🔊</button>
+          <button id="btn-restart-hud" class="hud-btn restart-btn" title="Restart Level (R)" type="button">↻ Restart</button>
+          <button id="btn-pause" class="hud-btn" title="Pause (ESC)" type="button">❚❚</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Menu Overlay -->
+    <section id="overlay-menu" class="overlay">
+      <div class="panel menu-panel">
+        <div class="tag-row">
+          <span class="tag">ACTION · G0313 CORE</span>
+          <span class="tag tag-easy">DIFFICULTY: EASY</span>
+          <span class="tag">2 PLAYABLE LEVELS</span>
+        </div>
+        <h1 class="game-title">
+          <span class="title-crimson">TWIN</span>
+          <span class="title-amp">&amp;</span>
+          <span class="title-azure">BLADES</span>
+        </h1>
+        <p class="subtitle">Control two attack directions independently in real time.</p>
+
+        <div class="controls-grid">
+          <div class="control-card crimson-card">
+            <div class="control-header">CRIMSON BLADE (LEFT)</div>
+            <div class="key-pills">
+              <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+              <span class="or-sep">or</span>
+              <kbd>Left Click</kbd>
+            </div>
+            <p class="control-desc">Aim &amp; slash independently in 8 directions (keyboard) or toward cursor.</p>
+          </div>
+
+          <div class="control-card azure-card">
+            <div class="control-header">AZURE BLADE (RIGHT)</div>
+            <div class="key-pills">
+              <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>
+              <span class="or-sep">or</span>
+              <kbd>Right Click</kbd>
+            </div>
+            <p class="control-desc">Aim &amp; slash independently at the same time against dual targets.</p>
+          </div>
+        </div>
+
+        <div class="dual-tip">
+          Press <kbd>SPACE</kbd> anytime to unleash a synchronized <strong>Dual Strike</strong> in both current blade directions!
+        </div>
+
+        <div class="level-select-row">
+          <button id="btn-start-l1" class="btn btn-primary" type="button">
+            ▶ Play Level 1: Static Sanctum
+            <span class="btn-sub">Two-step layout · Static obstacles</span>
+          </button>
+          <button id="btn-start-l2" class="btn btn-secondary" type="button">
+            ⚔ Play Level 2: Astral Crossfire
+            <span class="btn-sub">Dual simultaneous targets · Dynamic hazards</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="overlay-pause" class="overlay hidden">
+      <div class="panel modal-panel">
+        <h2 class="modal-title">PAUSED</h2>
+        <p class="modal-sub">Catch your breath, blade master.</p>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+          <button id="btn-restart-pause" class="btn btn-secondary" type="button">Restart Level</button>
+          <button id="btn-menu-pause" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Win / Lose End Overlay -->
+    <section id="overlay-end" class="overlay hidden">
+      <div class="panel modal-panel end-panel">
+        <div id="end-status-pill" class="tag">LEVEL CLEARED</div>
+        <h2 id="end-title" class="modal-title">VICTORY!</h2>
+        <p id="end-subtitle" class="modal-sub">You mastered independent dual-blade control.</p>
+
+        <div class="stats-summary">
+          <div class="summary-item">
+            <span class="summary-label">SCORE</span>
+            <span id="end-score" class="summary-val">0</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">TIME LEFT</span>
+            <span id="end-time" class="summary-val">00:00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">DUAL HITS</span>
+            <span id="end-dual" class="summary-val">0</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">BEST COMBO</span>
+            <span id="end-combo" class="summary-val">x1</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-next-level" class="btn btn-primary" type="button">Next: Level 2 →</button>
+          <button id="btn-restart-end" class="btn btn-secondary" type="button">↻ Restart Level</button>
+          <button id="btn-menu-end" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/collision.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
