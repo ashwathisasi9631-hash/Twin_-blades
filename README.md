@@ -7,9 +7,9 @@ A single-screen 2D HTML5 Canvas & JavaScript action game focused on **controllin
 Wield two blades simultaneously and aim/strike in **two independent directions** at once:
 
 - **Left Blade (Crimson Fang):** `W / A / S / D` (supports 8 directions including diagonals) or **Left Mouse Button**
-- **Right Blade (Azure Gale):** `Arrow Keys (↑ / ↓ / ← / →)` (supports 8 directions including diagonals) or **Right Mouse Button**
+- **Right Blade (Azure Gale):** `Arrow Keys (↑ / ↓ / ← / →)` or `I / J / K / L` (supports 8 directions including diagonals) or **Right Mouse Button**
 - **Dual Strike (Current Aim):** `Space`
-- **Pause / Restart:** `P` or `ESC` to pause, or click **Restart** in the HUD at any time
+- **Pause / Restart / Mute:** `P` or `ESC` to pause, `R` (or HUD **Restart**) to restart, `M` to toggle audio
 
 ## Levels
 
