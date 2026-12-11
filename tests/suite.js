@@ -43,6 +43,14 @@
 
     const missFar = Collision.bladeHitsCircle(640, 400, 0, 30, 215, 0.56, 950, 400, 28);
     assert(missFar === false, "Target beyond reachMax should not be hit");
+
+    const wrapHit = Collision.bladeHitsCircle(640, 400, -Math.PI, 30, 215, 0.56, 485, 400, 28);
+    assert(wrapHit === true, "Wrap-around angle -PI vs +PI should connect");
+
+    const closeHit = Collision.bladeHitsCircle(640, 400, 0, 30, 215, 0.56, 645, 400, 20);
+    assert(closeHit === true, "Overlapping close target should connect");
+
+    assert(Collision.normalizeAngle(NaN) === 0, "Non-finite angle normalizes safely to 0");
   });
 
   test("Collision.directionArrow maps 8 cardinal/diagonal directions", () => {

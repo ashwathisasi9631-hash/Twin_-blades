@@ -3,7 +3,12 @@ window.TwinBlades = window.TwinBlades || {};
 window.TwinBlades.Collision = (function () {
   const TWO_PI = Math.PI * 2;
 
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
   function normalizeAngle(angle) {
+    if (!Number.isFinite(angle)) return 0;
     let a = angle % TWO_PI;
     if (a > Math.PI) a -= TWO_PI;
     if (a < -Math.PI) a += TWO_PI;
@@ -17,7 +22,7 @@ window.TwinBlades.Collision = (function () {
   function circleIntersectsCircle(x1, y1, r1, x2, y2, r2) {
     const dx = x2 - x1;
     const dy = y2 - y1;
-    const sum = r1 + r2;
+    const sum = Math.max(0, r1 + r2);
     return dx * dx + dy * dy <= sum * sum;
   }
 
@@ -35,16 +40,26 @@ window.TwinBlades.Collision = (function () {
     targetY,
     targetRadius
   ) {
+    const radius = Math.max(0, targetRadius);
     const dx = targetX - originX;
     const dy = targetY - originY;
     const dist = Math.hypot(dx, dy);
 
-    if (dist < reachMin - targetRadius || dist > reachMax + targetRadius) {
+    if (dist > reachMax + radius) {
+      return false;
+    }
+
+    // Allow close-range emergency hits if the target overlaps the blade hilt/origin
+    if (dist <= radius) {
+      return true;
+    }
+
+    if (dist < Math.max(0, reachMin - radius)) {
       return false;
     }
 
     const targetAngle = Math.atan2(dy, dx);
-    const angularSlack = dist > 1 ? Math.asin(Math.min(1, targetRadius / dist)) : Math.PI;
+    const angularSlack = Math.asin(clamp(radius / dist, 0, 1));
     return angleDiff(bladeAngle, targetAngle) <= halfConeRad + angularSlack * 0.72;
   }
 
@@ -56,6 +71,7 @@ window.TwinBlades.Collision = (function () {
   }
 
   return {
+    clamp,
     normalizeAngle,
     angleDiff,
     circleIntersectsCircle,
